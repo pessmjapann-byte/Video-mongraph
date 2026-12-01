@@ -1,0 +1,55 @@
+name: Render Remotion Video
+
+on:
+  # 1. Tombol manual agar bisa langsung dijalankan dari browser HP
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: 'Nama Composition ID di Root.tsx'
+        required: true
+        default: 'Main'
+        type: string
+
+  # 2. Otomatis render saat ada perubahan kode/aset di branch main
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Memakai npm install agar tetap aman jika Anda mengedit package.json dari HP
+      - name: Install dependencies
+        run: npm install
+
+      - name: Ensure Remotion Headless Browser
+        run: npx remotion browser ensure
+
+      - name: Render MP4 Video
+        run: |
+          mkdir -p out
+          COMP_ID="${{ github.event.inputs.composition || 'Main' }}"
+          npx remotion render src/index.ts "$COMP_ID" out/video.mp4 --codec=h264 --crf=18
+
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-hasil-${{ github.run_number }}
+          path: out/video.mp4
+          retention-days: 7
