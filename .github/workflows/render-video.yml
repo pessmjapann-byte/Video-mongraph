@@ -1,7 +1,6 @@
 name: Render Remotion Video
 
 on:
-  # 1. Tombol manual agar bisa langsung dijalankan dari browser HP
   workflow_dispatch:
     inputs:
       composition:
@@ -9,8 +8,6 @@ on:
         required: true
         default: 'Main'
         type: string
-
-  # 2. Otomatis render saat ada perubahan kode/aset di branch main
   push:
     branches:
       - main
@@ -31,10 +28,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
-      # Memakai npm install agar tetap aman jika Anda mengedit package.json dari HP
       - name: Install dependencies
         run: npm install
 
